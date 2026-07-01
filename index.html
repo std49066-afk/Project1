@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เครื่องคำนวณเกรดเฉลี่ย (GPA Calculator)</title>
+    <style>
+        :root {
+            --bg-color: #f0f4f8;
+            --card-bg: #ffffff;
+            --primary-color: #a8dadc;
+            --primary-dark: #457b9d;
+            --accent-color: #f1faee;
+            --text-color: #1d3557;
+            --danger-color: #e63946;
+            --danger-pastel: #ffccd5;
+            --success-color: #2a9d8f;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            margin-top: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--primary-dark);
+            font-size: 1.8rem;
+        }
+
+        /* Table Styling */
+        .table-responsive {
+            overflow-x: auto;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 500px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background-color: var(--accent-color);
+            color: var(--primary-dark);
+            font-weight: 600;
+            border-bottom: 2px solid var(--primary-color);
+        }
+
+        /* Form Inputs */
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+            -webkit-appearance: none;
+        }
+
+        select {
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23457b9d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'></polyline></svg>");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            background-size: 16px;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary-dark);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 48px;
+        }
+
+        .btn-add {
+            background-color: var(--primary-color);
+            color: var(--primary-dark);
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .btn-add:hover {
+            background-color: #bee1e3;
+        }
+
+        .btn-calc {
+            background-color: var(--primary-dark);
+            color: white;
+            width: 100%;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 15px rgba(69, 123, 157, 0.3);
+        }
+
+        .btn-calc:hover {
+            background-color: #2d5672;
+            transform: translateY(-1px);
+        }
+
+        .btn-delete {
+            background-color: var(--danger-pastel);
+            color: var(--danger-color);
+            padding: 8px 12px;
+            min-height: 40px;
+        }
+
+        .btn-delete:hover {
+            background-color: #ffb3c1;
+        }
+
+        /* Result Card */
+        .result-card {
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            margin-top: 30px;
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .result-gpa {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: var(--success-color);
+            margin: 10px 0;
+        }
+
+        .result-message {
+            font-size: 1.1rem;
+            color: #333;
+            font-weight: 500;
+        }
+
+        /* Error Message */
+        .error-message {
+            background-color: var(--danger-pastel);
+            color: var(--danger-color);
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+            text-align: center;
+            font-weight: 600;
+            animation: shake 0.3s ease-in-out;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* Mobile Responsive Adjustments */
+        @media (max-width: 600px) {
+            body { padding: 10px; }
+            .container { padding: 15px; border-radius: 15px; }
+            th, td { padding: 8px 4px; }
+            th:nth-child(1), td:nth-child(1) { width: 45%; }
+            th:nth-child(2), td:nth-child(2) { width: 25%; }
+            th:nth-child(3), td:nth-child(3) { width: 20%; }
+            th:nth-child(4), td:nth-child(4) { width: 10%; }
+            input, select { padding: 10px 5px; font-size: 0.9rem; }
+            select { background-position: right 4px center; }
+            .btn-delete { padding: 6px 8px; font-size: 0.85rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📊 เครื่องคำนวณเกรดเฉลี่ย (GPA)</h1>
+
+    <div id="errorMessage" class="error-message"></div>
+
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>ชื่อวิชา</th>
+                    <th>เกรด</th>
+                    <th>หน่วยกิต</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody id="subjectRows">
+                <tr>
+                    <td><input type="text" class="subject-name" placeholder="ตัวอย่าง: Math"></td>
+                    <td>
+                        <select class="subject-grade">
+                            <option value="" selected disabled>เลือกเกรด</option>
+                            <option value="4.0">A (4.0)</option>
+                            <option value="3.5">B+ (3.5)</option>
+                            <option value="3.0">B (3.0)</option>
+                            <option value="2.5">C+ (2.5)</option>
+                            <option value="2.0">C (2.0)</option>
+                            <option value="1.5">D+ (1.5)</option>
+                            <option value="1.0">D (1.0)</option>
+                            <option value="0.0">F (0.0)</option>
+                        </select>
+                    </td>
+                    <td><input type="number" class="subject-credits" min="0.5" step="0.5" placeholder="หน่วยกิต"></td>
+                    <td><button class="btn btn-delete" onclick="deleteRow(this)">ลบ</button></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <button class="btn btn-add" onclick="addRow()">➕ เพิ่มวิชา</button>
+    <button class="btn btn-calc" onclick="calculateGPA()">🧮 คำนวณ GPA</button>
+
+    <div id="resultCard" class="result-card">
+        <h3>เกรดเฉลี่ยของคุณคือ</h3>
+        <div id="gpaValue" class="result-gpa">0.00</div>
+        <p id="gpaMessage" class="result-message">ยอดเยี่ยมมาก!</p>
+    </div>
+</div>
+
+<script>
+    function addRow() {
+        const tbody = document.getElementById('subjectRows');
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td><input type="text" class="subject-name" placeholder="ชื่อวิชา"></td>
+            <td>
+                <select class="subject-grade">
+                    <option value="" selected disabled>เลือกเกรด</option>
+                    <option value="4.0">A (4.0)</option>
+                    <option value="3.5">B+ (3.5)</option>
+                    <option value="3.0">B (3.0)</option>
+                    <option value="2.5">C+ (2.5)</option>
+                    <option value="2.0">C (2.0)</option>
+                    <option value="1.5">D+ (1.5)</option>
+                    <option value="1.0">D (1.0)</option>
+                    <option value="0.0">F (0.0)</option>
+                </select>
+            </td>
+            <td><input type="number" class="subject-credits" min="0.5" step="0.5" placeholder="หน่วยกิต"></td>
+            <td><button class="btn btn-delete" onclick="deleteRow(this)">ลบ</button></td>
+        `;
+        tbody.appendChild(tr);
+    }
+
+    function deleteRow(button) {
+        const tbody = document.getElementById('subjectRows');
+        if (tbody.rows.length > 1) {
+            button.closest('tr').remove();
+        } else {
+            showError("❌ ต้องมีอย่างน้อย 1 วิชาในการคำนวณครับ");
+        }
+    }
+
+    function showError(message) {
+        const errorDiv = document.getElementById('errorMessage');
+        errorDiv.innerText = message;
+        errorDiv.style.display = 'block';
+        document.getElementById('resultCard').style.display = 'none';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function calculateGPA() {
+        const errorDiv = document.getElementById('errorMessage');
+        const resultCard = document.getElementById('resultCard');
+        errorDiv.style.display = 'none';
+
+        const rows = document.querySelectorAll('#subjectRows tr');
+        let totalPoints = 0;
+        let totalCredits = 0;
+        let hasError = false;
+
+        rows.forEach((row) => {
+            const name = row.querySelector('.subject-name').value.trim();
+            const gradeVal = row.querySelector('.subject-grade').value;
+            const creditsVal = row.querySelector('.subject-credits').value;
+
+            if (!gradeVal || !creditsVal || parseFloat(creditsVal) <= 0) {
+                hasError = true;
+                return;
+            }
+
+            const grade = parseFloat(gradeVal);
+            const credits = parseFloat(creditsVal);
+
+            totalPoints += (grade * credits);
+            totalCredits += credits;
+        });
+
+        if (hasError) {
+            showError("⚠️ กรุณากรอกข้อมูลเกรดและหน่วยกิตให้ครบถ้วน และหน่วยกิตต้องมากกว่า 0");
+            resultCard.style.display = 'none';
+            return;
+        }
+
+        if (totalCredits === 0) {
+            showError("⚠️ ผลรวมหน่วยกิตต้องมากกว่า 0");
+            resultCard.style.display = 'none';
+            return;
+        }
+
+        const gpax = (totalPoints / totalCredits).toFixed(2);
+        document.getElementById('gpaValue').innerText = gpax;
+        
+        const messageText = document.getElementById('gpaMessage');
+        const gpaNum = parseFloat(gpax);
+
+        if (gpaNum >= 3.60) {
+            messageText.innerText = "🌟 สุดยอดเกียรตินิยมอันดับหนึ่ง! คุณสุดยอดมาก รักษามาตรฐานนี้ไว้นะ!";
+            resultCard.style.background = "linear-gradient(135deg, #e8f5e9, #c8e6c9)";
+        } else if (gpaNum >= 3.00) {
+            messageText.innerText = "🎉 เก่งมากเลยครับ! ผลการเรียนอยู่ในเกณฑ์ที่ดีมาก ตั้งใจต่อไปนะ!";
+            resultCard.style.background = "linear-gradient(135deg, #e3f2fd, #bbdefb)";
+        } else if (gpaNum >= 2.50) {
+            messageText.innerText = "👍 ทำได้ดีแล้วครับ! พยายามอีกนิด เทอมหน้าเกรดพุ่งแน่นอน!";
+            resultCard.style.background = "linear-gradient(135deg, #fffde7, #fff9c4)";
+        } else if (gpaNum >= 2.00) {
+            messageText.innerText = "💪 ผ่านฉลุย! ลองปรับแผนการเรียนอีกสักหน่อย คุณทำได้ดีกว่านี้แน่นอน!";
+            resultCard.style.background = "linear-gradient(135deg, #f3e5f5, #e1bee7)";
+        } else {
+            messageText.innerText = "❤️ เป็นกำลังใจให้นะครับ ความผิดพลาดคือบทเรียน เทอมหน้าเริ่มต้นใหม่ ลุยกันอีกตั้ง!";
+            resultCard.style.background = "linear-gradient(135deg, #ffe0b2, #ffcc80)";
+        }
+
+        resultCard.style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
